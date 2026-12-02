@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduFund Data Warehouse</title>
+<meta name="description" content="Dashboard data warehouse EduFund: pencairan dana, pendaftaran beasiswa, dan penilaian reviewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="btn sm" id="menuBtn" aria-label="Buka menu">☰</button>
+  <b>EduFund DW</b>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <b>EduFund Data Warehouse</b>
+    <span>Tugas Lanjutan UTS Basis Data</span>
+  </div>
+  <nav class="nav" id="nav">
+    <a href="#beranda"><span class="dot"></span>Beranda</a>
+    <div class="group">Konsep &amp; Desain</div>
+    <a href="#konsep"><span class="dot"></span>Mengapa Data Warehouse</a>
+    <a href="#skema"><span class="dot"></span>Skema &amp; Dimensi</a>
+    <a href="#etl"><span class="dot"></span>Proses ETL</a>
+    <div class="group">Laporan</div>
+    <a href="#dw1"><span class="dot" style="background:var(--dw1)"></span>DW 1 · Pencairan Dana</a>
+    <a href="#dw2"><span class="dot" style="background:var(--dw2)"></span>DW 2 · Pendaftaran</a>
+    <a href="#dw3"><span class="dot" style="background:var(--dw3)"></span>DW 3 · Penilaian Reviewer</a>
+    <div class="group">Analisis</div>
+    <a href="#olap"><span class="dot"></span>OLAP Explorer</a>
+    <a href="#sql"><span class="dot"></span>SQL Console &amp; Tabel</a>
+  </nav>
+  <div class="sidebar-foot">
+    <div id="builtAt">Memuat data warehouse…</div>
+    <button class="btn sm theme-btn" id="themeBtn">Ganti tema</button>
+  </div>
+</aside>
+
+<main>
+<div class="loading" id="loading"><div><div class="spinner"></div>Memuat data warehouse…</div></div>
+
+<!-- =================================================== BERANDA -->
+<section class="page" id="page-beranda">
+  <div class="eyebrow">Sistem Informasi Manajemen Beasiswa</div>
+  <h1>Data Warehouse EduFund</h1>
+  <p class="lead">EduFund adalah aplikasi web (Laravel) untuk mengelola beasiswa kampus. Database-nya OLTP: cocok untuk proses harian,
+    tapi sulit menjawab pertanyaan pimpinan. Website ini menampilkan tiga data warehouse yang dibangun dari database EduFund,
+    lengkap dengan desain, proses ETL, laporan, dan operasi OLAP yang bisa dicoba langsung.</p>
+
+  <div class="grid g4 section" id="homeKpi"></div>
+
+  <h2>Tiga data warehouse, satu fact constellation</h2>
+  <div class="grid g3">
+    <a class="card dwcard dw1" href="#dw1">
+      <span class="tag">DW 1</span>
+      <h3>Pencairan Dana</h3>
+      <p class="muted small">Uang beasiswa yang ditransfer ke mahasiswa.</p>
+      <dl><dt>Fakta</dt><dd class="mono">fact_pencairan</dd><dt>Grain</dt><dd>1 transfer ke 1 mahasiswa</dd><dt>Pengguna</dt><dd>Pimpinan, Bagian Keuangan, pemberi dana</dd></dl>
+    </a>
+    <a class="card dwcard dw2" href="#dw2">
+      <span class="tag">DW 2</span>
+      <h3>Pendaftaran Beasiswa</h3>
+      <p class="muted small">Mahasiswa yang mendaftar dan hasil seleksinya.</p>
+      <dl><dt>Fakta</dt><dd class="mono">fact_pendaftaran</dd><dt>Grain</dt><dd>1 pendaftaran ke 1 program</dd><dt>Pengguna</dt><dd>Direktorat Kemahasiswaan, koordinator</dd></dl>
+    </a>
+    <a class="card dwcard dw3" href="#dw3">
+      <span class="tag">DW 3</span>
+      <h3>Penilaian Reviewer</h3>
+      <p class="muted small">Skor yang diberikan reviewer pada setiap pendaftaran.</p>
+      <dl><dt>Fakta</dt><dd class="mono">fact_penilaian</dd><dt>Grain</dt><dd>1 penilaian oleh 1 reviewer</dd><dt>Pengguna</dt><dd>Koordinator, penjamin mutu seleksi</dd></dl>
+    </a>
+  </div>
+
+  <div class="grid g2 section">
+    <div class="card">
+      <div class="card-head"><h3>Aktivitas per bulan (2026)</h3><span class="muted small">jumlah baris fakta</span></div>
+      <div class="chart-box"><canvas id="chHomeMonthly"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Dana dijanjikan vs dicairkan</h3><span class="muted small">drill-across DW 2 ↔ DW 1</span></div>
+      <div class="chart-box"><canvas id="chHomeAcross"></canvas></div>
+    </div>
+  </div>
+
+  <h2>Kelompok</h2>
+  <div class="card" style="max-width:640px">
+    <div class="table-wrap"><table class="team">
+      <thead><tr><th>No</th><th>Nama</th><th>NIM</th><th>Bagian</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Mikael Ardiyanta Widyadana Purniawan</td><td>164241031</td><td>Dokumen &amp; website</td></tr>
+        <tr><td>2</td><td>Ahnaf</td><td>-</td><td>DW 1 Pencairan (Pentaho)</td></tr>
+        <tr><td>3</td><td>Ishaq</td><td>-</td><td>DW 2 Pendaftaran (Pentaho)</td></tr>
+        <tr><td>4</td><td>Evia</td><td>-</td><td>DW 3 Penilaian (Pentaho)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted small" style="margin:10px 0 0">Lengkapi nama dan NIM anggota di <code>index.html</code>.</p>
+  </div>
+</section>
+
+<!-- =================================================== KONSEP -->
+<section class="page" id="page-konsep">
+  <div class="eyebrow">Bagian 2 · Gambaran umum</div>
+  <h1>Mengapa tidak cukup memakai database EduFund langsung?</h1>
+  <div class="grid g2 section">
+    <div class="card"><h3>Datanya tersebar</h3><p class="muted">Pendaftaran, penilaian, dan pencairan tercatat di proses yang berbeda. Laporan setahun butuh semuanya digabung (<i>integrated</i>).</p></div>
+    <div class="card"><h3>Desain OLTP bukan untuk analisis</h3><p class="muted">Satu laporan bisa butuh join lima tabel OLTP. Di DW cukup satu tabel fakta yang langsung terhubung ke dimensinya.</p></div>
+    <div class="card"><h3>OLTP bisa berubah, DW tidak</h3><p class="muted">Di EduFund skor bisa direvisi, pencairan dikoreksi, program diarsipkan. DW bersifat <i>non-volatile</i>, jadi angka kuartal lalu tidak ikut berubah.</p></div>
+    <div class="card"><h3>Kualitas data perlu dibersihkan</h3><p class="muted">Nama fakultas tidak seragam, ada akun dan program uji coba QA, kode status berbahasa Inggris. Semuanya dibersihkan di ETL.</p></div>
+  </div>
+  <div class="callout section">Keamanan data operasional: DW disimpan terpisah dari database EduFund (<code>bursary_db</code> → <code>dw_edufund</code>). ETL hanya membaca (SELECT) dari OLTP, sehingga analisis berat tidak mengganggu dan tidak bisa merusak data asli.</div>
+
+  <h2>Empat karakteristik data warehouse (Inmon)</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Karakteristik</th><th>Penerapan di DW EduFund</th></tr></thead>
+    <tbody>
+      <tr><td><b>Subject oriented</b></td><td>Setiap DW punya satu subjek: pencairan, pendaftaran, atau penilaian. Data yang tidak terkait (isi berkas unggahan, akun login, sesi) tidak diambil.</td></tr>
+      <tr><td><b>Integrated</b></td><td>Format tanggal, nominal, fakultas, status, jenis beasiswa, dan peran reviewer diseragamkan saat transformasi.</td></tr>
+      <tr><td><b>Time variant</b></td><td>Semua fakta terhubung ke <code>dim_waktu</code>, sehingga bisa dilihat per tanggal, bulan, kuartal, semester akademik, atau tahun.</td></tr>
+      <tr><td><b>Non-volatile</b></td><td>Data hanya ditambah lewat ETL dan dibaca untuk laporan. Di website ini, SQL Console pun hanya mengizinkan SELECT.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Perbandingan OLTP dan DW</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Aspek</th><th>Database EduFund (OLTP)</th><th>DW EduFund</th></tr></thead>
+    <tbody id="oltpVsDw"></tbody>
+  </table></div>
+
+  <h2>Skema dan pendekatan</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Star schema → fact constellation</h3><p class="muted">Setiap DW memakai star schema: satu fakta di tengah, langsung terhubung ke dimensinya. Hierarkinya pendek, jadi tidak perlu snowflake. Karena ketiga fakta memakai dimensi yang sama (<i>conformed dimension</i>), gabungannya membentuk fact constellation.</p><a class="btn sm" href="#skema">Lihat diagram →</a></div>
+    <div class="card"><h3>Bottom-up (data mart dulu)</h3><p class="muted">Setiap DW dibangun sebagai data mart untuk satu subjek, dimulai dari pencairan yang paling dibutuhkan pimpinan. Redundansi khas bottom-up dihindari dengan dimensi bersama: "Fakultas Teknik" di semua laporan merujuk ke baris dimensi yang sama.</p></div>
+  </div>
+
+  <h2>Tahapan pengembangan</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fase</th><th>Yang dilakukan kelompok</th></tr></thead>
+    <tbody>
+      <tr><td><b>Project planning</b></td><td>Menetapkan tujuan ketiga DW dan stakeholder: Direktorat Kemahasiswaan, Bagian Keuangan, koordinator, pemberi dana.</td></tr>
+      <tr><td><b>Requirement definition</b></td><td>Menyusun pertanyaan bisnis tiap DW, menentukan subjek dan sumber datanya.</td></tr>
+      <tr><td><b>Design</b></td><td>Menentukan grain, fakta, measure, dan dimensi bersama; star schema per DW yang membentuk fact constellation; desain fisik (PK, FK, index, summary table).</td></tr>
+      <tr><td><b>Construction</b></td><td>Membuat transformasi Pentaho (PDI) per dimensi dan fakta, membangun database <code>dw_edufund</code>, menulis query laporan.</td></tr>
+      <tr><td><b>Deployment</b></td><td>Website ini: laporan, OLAP explorer, dan SQL console untuk pengguna.</td></tr>
+      <tr><td><b>Maintenance</b></td><td>ETL dijalankan ulang tiap akhir kuartal. Kebutuhan baru (mis. DW anggaran program) dimulai lagi dari planning.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- =================================================== SKEMA -->
+<section class="page" id="page-skema">
+  <div class="eyebrow">Bagian 2.5 – 2.6 · Desain</div>
+  <h1>Skema &amp; dimensi bersama</h1>
+  <p class="lead">Tiga tabel fakta berbagi lima dimensi. Pilih satu DW untuk melihat star schema-nya, atau arahkan kursor ke tabel.</p>
+  <div class="card section">
+    <div class="card-head">
+      <h3 id="erdTitle">Fact constellation</h3>
+      <div class="seg" id="erdSeg">
+        <button data-f="all" class="on">Semua</button>
+        <button data-f="dw1">DW 1</button>
+        <button data-f="dw2">DW 2</button>
+        <button data-f="dw3">DW 3</button>
+      </div>
+    </div>
+    <div class="diagram-wrap" id="erd"></div>
+    <div class="legend">
+      <span><i style="background:var(--dw1)"></i>fact_pencairan</span>
+      <span><i style="background:var(--dw2)"></i>fact_pendaftaran</span>
+      <span><i style="background:var(--dw3)"></i>fact_penilaian</span>
+      <span><i style="background:var(--dim)"></i>dimensi bersama</span>
+      <span><span class="pill pk">PK</span> <span class="pill fk">FK</span> <span class="pill m">measure</span> <span class="pill dd">degenerate</span></span>
+    </div>
+  </div>
+
+  <h2>Dimensi bersama</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dimensi</th><th>Atribut</th><th>Hierarki</th><th>Dipakai</th><th class="num">Baris</th></tr></thead>
+    <tbody id="dimTable"></tbody>
+  </table></div>
+  <p class="muted small" style="margin-top:8px">Atribut <code>kelompok_ipk</code>, <code>kelompok_penghasilan</code>, <code>semester_akademik</code>, dan <code>peran</code> tidak ada di OLTP dalam bentuk ini; dibentuk saat transformasi supaya laporan bisa langsung dikelompokkan.</p>
+
+  <h2>Desain tabel fakta</h2>
+  <div class="grid g3" id="factDesign"></div>
+
+  <h2>DDL data warehouse</h2>
+  <details class="sql card"><summary>Tampilkan schema.sql</summary><pre class="code" id="ddl"></pre></details>
+</section>
+
+<!-- =================================================== ETL -->
+<section class="page" id="page-etl">
+  <div class="eyebrow">Bagian 6 · Extract, Transform, Load</div>
+  <h1>Proses ETL</h1>
+  <p class="lead">ETL dibuat dengan Pentaho Data Integration (Spoon). Sumbernya database EduFund <code>bursary_db</code> (MySQL), tujuannya database <code>dw_edufund</code>. Dimensi dimuat lebih dulu, baru fakta, karena fakta membutuhkan surrogate key dimensi.</p>
+
+  <div class="pipeline section">
+    <div class="stage"><div class="num">E</div><h3>Extract</h3><ul>
+      <li>Table Input membaca <code>student_profiles</code>, <code>users</code>, <code>programs</code>, <code>roles</code>, <code>applications</code>, <code>reviews</code>, <code>disbursements</code>.</li>
+      <li>Hanya SELECT; OLTP tidak diubah.</li></ul></div>
+    <div class="stage"><div class="num">T</div><h3>Transform</h3><ul>
+      <li>Value Mapper: fakultas, jenis beasiswa.</li>
+      <li>Filter Rows: buang data uji QA.</li>
+      <li>JavaScript: kelompok IPK &amp; penghasilan, kuartal, semester, measure 1/0.</li>
+      <li>Database Lookup: ambil surrogate key.</li></ul></div>
+    <div class="stage"><div class="num">L</div><h3>Load</h3><ul>
+      <li>Insert/Update dimensi (berdasarkan natural key, aman diulang).</li>
+      <li>Table Output fakta (truncate lalu muat ulang).</li>
+      <li>Summary <code>agg_pencairan_kuartal</code> + metadata <code>meta_etl</code>.</li></ul></div>
+  </div>
+
+  <h2>Urutan transformasi (job Pentaho)</h2>
+  <div class="steps" id="etlSteps"></div>
+
+  <h2>Aturan transformasi</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Masalah di sumber</th><th>Contoh</th><th>Aturan transformasi</th></tr></thead>
+    <tbody>
+      <tr><td>Nama fakultas tidak seragam</td><td>FEB, FIK, FK, FT, Teknik, Ekonomi &amp; Bisnis</td><td>Dipetakan ke nama lengkap, mis. FT/Teknik → Fakultas Teknik</td></tr>
+      <tr><td>Kode jenis berbahasa Inggris</td><td>need_based, merit_based</td><td>Berbasis kebutuhan, Berbasis prestasi</td></tr>
+      <tr><td>Kode status berbahasa Inggris</td><td>submitted, under_review, approved, rejected, cancelled</td><td>Dipetakan ke <code>dim_status</code>: Diajukan, Sedang direview, Diterima, Ditolak, Dibatalkan + kategori</td></tr>
+      <tr><td>Data uji coba QA</td><td>NIM QA0001, "Beasiswa Uji Coba QA", "Reviewer Uji QA"</td><td>Dibuang (Filter Rows → Dummy)</td></tr>
+      <tr><td>Peran reviewer ganda</td><td>user punya role reviewer dan coordinator</td><td>Digabung menjadi satu atribut <code>peran</code>: Reviewer &amp; Koordinator</td></tr>
+      <tr><td>Atribut analisis belum ada</td><td>IPK 3,59; penghasilan Rp 7.000.000; tanggal 2026-09-18</td><td>Dibentuk <code>kelompok_ipk</code>, <code>kelompok_penghasilan</code>, <code>kuartal</code>, <code>semester_akademik</code></td></tr>
+      <tr><td>Nilai dana tidak selalu ada</td><td><code>awarded_amount</code> NULL pada pendaftaran diterima</td><td><code>dana_dijanjikan</code> diambil dari <code>dana_per_penerima</code> = anggaran / kuota</td></tr>
+      <tr><td>Status perlu bisa dijumlahkan</td><td>approved</td><td><code>jumlah_diterima</code>=1, <code>jumlah_ditolak</code>=0, <code>jumlah_dibatalkan</code>=0</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Metadata ETL terakhir (<code>meta_etl</code>)</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Sumber</th><th>Tabel tujuan</th><th class="num">Dibaca</th><th class="num">Dimuat</th><th class="num">Ditolak</th><th>Catatan</th></tr></thead>
+    <tbody id="metaEtl"></tbody>
+  </table></div>
+  <p class="muted small" style="margin-top:8px">Data storage berisi tiga jenis data seperti di materi: raw data (tabel fakta), summary data (<code>agg_pencairan_kuartal</code>), dan metadata (<code>meta_etl</code>).</p>
+
+  <div class="callout warn section">
+    <b>Catatan perbaikan untuk transformasi <code>fact_pencairan.ktr</code>.</b>
+    Query Table Input memakai <code>JOIN student_profiles s ON s.id = a.student_id</code>, padahal <code>applications.student_id</code> merujuk ke <code>users.id</code>.
+    Akibatnya pencairan tercatat atas nama mahasiswa yang salah. Join yang benar (dipakai di website ini, sama seperti transformasi DW 2 dan DW 3) adalah
+    <code>ON s.user_id = a.student_id</code>. Transformasi DW 1 juga menulis ke database <code>bursary_dw</code>, sedangkan DW 2 dan DW 3 ke <code>dw_edufund</code>;
+    sebaiknya disamakan supaya dimensinya benar-benar bersama.
+  </div>
+</section>
+
+<!-- =================================================== DW1 -->
+<section class="page" id="page-dw1">
+  <div class="eyebrow dw1">DW 1 · fact_pencairan</div>
+  <h1>Pencairan Dana Beasiswa</h1>
+  <p class="lead">Laporan dana per periode untuk pimpinan, pertanggungjawaban ke tiap pemberi dana, dan pemerataan antar fakultas.
+    Grain: satu baris = satu kali transfer dana ke satu mahasiswa, untuk satu program, pada satu tanggal.</p>
+  <div class="grid g4 section" id="dw1Kpi"></div>
+  <div class="card section">
+    <div class="card-head"><h3>Tabel 1. Total dana dicairkan per kuartal, sumber dana, dan fakultas (2026)</h3></div>
+    <div id="dw1Table"></div>
+  </div>
+  <div class="grid g2 section">
+    <div class="card"><h3>Dana per kuartal menurut sumber dana</h3><div class="chart-box"><canvas id="chDw1Q"></canvas></div></div>
+    <div class="card"><h3>Dana per fakultas</h3><div class="chart-box"><canvas id="chDw1F"></canvas></div></div>
+  </div>
+  <div class="card section"><h3>Temuan</h3><ul class="insights" id="dw1Ins"></ul></div>
+</section>
+
+<!-- =================================================== DW2 -->
+<section class="page" id="page-dw2">
+  <div class="eyebrow dw2">DW 2 · fact_pendaftaran</div>
+  <h1>Pendaftaran Beasiswa</h1>
+  <p class="lead">Mengukur minat, tingkat penerimaan, dan ketepatan sasaran beasiswa.
+    Grain: satu baris = satu pendaftaran seorang mahasiswa ke satu program, pada tanggal mendaftar. Status yang dicatat adalah status akhir.</p>
+  <div class="grid g4 section" id="dw2Kpi"></div>
+  <div class="card section">
+    <div class="card-head"><h3>Tabel 2. Jumlah pendaftar per kuartal, jenis beasiswa, dan fakultas (2026)</h3></div>
+    <div id="dw2Table"></div>
+    <p class="muted small" style="margin:8px 0 0">FEB = Fakultas Ekonomi dan Bisnis, FIK = Fakultas Ilmu Komputer, FK = Fakultas Kedokteran, FT = Fakultas Teknik. % Diterima dihitung dari SUM(jumlah_diterima) / SUM(jumlah_pendaftaran).</p>
+  </div>
+  <div class="grid g2 section">
+    <div class="card"><h3>Status akhir per kuartal</h3><div class="chart-box"><canvas id="chDw2Q"></canvas></div></div>
+    <div class="card"><h3>Sasaran: penerimaan per kelompok penghasilan</h3><div id="dw2Income"></div></div>
+  </div>
+  <div class="card section"><h3>Temuan</h3><ul class="insights" id="dw2Ins"></ul></div>
+</section>
+
+<!-- =================================================== DW3 -->
+<section class="page" id="page-dw3">
+  <div class="eyebrow dw3">DW 3 · fact_penilaian</div>
+  <h1>Penilaian Reviewer</h1>
+  <p class="lead">Menjaga mutu seleksi, memeriksa konsistensi reviewer, dan menghubungkan skor dengan keputusan.
+    Grain: satu baris = satu penilaian oleh satu reviewer terhadap satu pendaftaran.</p>
+  <div class="grid g4 section" id="dw3Kpi"></div>
+  <div class="callout section">Rata-rata skor <b>tidak</b> disimpan di tabel fakta karena bukan measure aditif. Setiap sel, termasuk subtotal, dihitung dengan <code>SUM(skor) / SUM(jumlah_penilaian)</code>.</div>
+  <div class="card section">
+    <div class="card-head"><h3>Tabel 3. Rata-rata skor per kuartal, jenis beasiswa, dan fakultas pendaftar (2026)</h3></div>
+    <div id="dw3Table"></div>
+  </div>
+  <div class="card section">
+    <div class="card-head"><h3>Tabel 4. Drill-down per reviewer</h3></div>
+    <div id="dw3Rev"></div>
+  </div>
+  <div class="grid g2 section">
+    <div class="card"><h3>Rata-rata &amp; rentang skor per reviewer</h3><div class="chart-box tall"><canvas id="chDw3Rev"></canvas></div></div>
+    <div class="card"><h3>Skor vs keputusan akhir</h3><div class="chart-box tall"><canvas id="chDw3Status"></canvas></div></div>
+  </div>
+  <div class="card section"><h3>Temuan</h3><ul class="insights" id="dw3Ins"></ul></div>
+</section>
+
+<!-- =================================================== OLAP -->
+<section class="page" id="page-olap">
+  <div class="eyebrow">Bagian 7 · Operasi OLAP</div>
+  <h1>OLAP Explorer</h1>
+  <p class="lead">Susun kubus sendiri: pilih fakta, measure, dimensi baris dan kolom, lalu lakukan roll-up, drill-down, slice, dice, dan pivot. SQL-nya dibuat otomatis dan dijalankan langsung ke data warehouse.</p>
+
+  <h2>Contoh dari laporan</h2>
+  <div class="grid g4" id="presets"></div>
+
+  <div class="card section">
+    <div class="olap-controls">
+      <label class="field">Fakta<select id="oFact"></select></label>
+      <label class="field">Measure<select id="oMeasure"></select></label>
+      <label class="field">Baris<select id="oRow"></select></label>
+      <label class="field">Kolom<select id="oCol"></select></label>
+    </div>
+    <div class="ops">
+      <button class="btn" id="opRollup" title="Naik satu level hierarki dimensi baris">⤴ Roll-up</button>
+      <button class="btn" id="opDrill" title="Turun satu level hierarki dimensi baris">⤵ Drill-down</button>
+      <button class="btn" id="opPivot" title="Tukar baris dan kolom">⇄ Pivot</button>
+      <button class="btn" id="opReset">Reset filter</button>
+      <span class="muted small" id="oHier"></span>
+    </div>
+    <div class="op-log" id="oLog">Pilih operasi atau contoh di atas.</div>
+    <details class="sql" open><summary>Slice &amp; dice (filter)</summary><div class="filter-grid" id="oFilters"></div></details>
+  </div>
+
+  <div class="card section">
+    <div class="card-head"><h3 id="oTitle">Hasil</h3><span class="muted small" id="oInfo"></span></div>
+    <div id="oResult"></div>
+    <div class="chart-box tall section"><canvas id="chOlap"></canvas></div>
+    <details class="sql"><summary>SQL yang dijalankan</summary><pre class="code" id="oSql"></pre></details>
+  </div>
+
+  <div class="card section">
+    <div class="card-head"><h3>Drill-across: DW 2 ↔ DW 1</h3><span class="muted small">menggabungkan dua fakta lewat dimensi bersama</span></div>
+    <p class="muted small">Dana yang dijanjikan saat pendaftaran diterima (fact_pendaftaran) dibandingkan dengan dana yang sudah ditransfer (fact_pencairan), per sumber dana.</p>
+    <div id="across"></div>
+    <details class="sql"><summary>SQL</summary><pre class="code" id="acrossSql"></pre></details>
+  </div>
+</section>
+
+<!-- =================================================== SQL -->
+<section class="page" id="page-sql">
+  <div class="eyebrow">Read-only</div>
+  <h1>SQL Console &amp; isi tabel</h1>
+  <p class="lead">Jalankan query SELECT sendiri ke <code>dw_edufund</code>. Database dimuat di browser (SQLite via sql.js), dan perintah selain SELECT ditolak sesuai sifat DW yang non-volatile.</p>
+  <div class="card section">
+    <div class="tabs-list" id="sqlSamples"></div>
+    <textarea class="sql-input" id="sqlInput" spellcheck="false"></textarea>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn primary" id="sqlRun">▶ Jalankan (Ctrl+Enter)</button>
+      <span class="muted small" id="sqlInfo"></span>
+    </div>
+    <div class="err" id="sqlErr"></div>
+    <div id="sqlOut" style="margin-top:12px"></div>
+  </div>
+
+  <h2>Telusuri tabel</h2>
+  <div class="card">
+    <div class="tabs-list" id="tblTabs"></div>
+    <div id="tblOut"></div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="data/dw_edufund.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/olap.js"></script>
+</body>
+</html>

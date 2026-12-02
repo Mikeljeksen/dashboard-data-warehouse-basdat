@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>dim_program</name>
+    <description>Mengisi dim_program dari programs + users</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file/>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <dependencies>
+    </dependencies>
+    <partitionschemas>
+    </partitionschemas>
+    <slaveservers>
+    </slaveservers>
+    <clusterschemas>
+    </clusterschemas>
+    <created_user>-</created_user>
+    <created_date>2026/11/24 10:00:00.000</created_date>
+    <modified_user>-</modified_user>
+    <modified_date>2026/11/24 10:00:00.000</modified_date>
+    <key_for_session_key/>
+    <is_key_private>N</is_key_private>
+  </info>
+  <notepads>
+    <notepad>
+      <note>DIM_PROGRAM (dimensi bersama)
+Transformasi: buang 'Beasiswa Uji Coba QA'; need_based/merit_based -&gt; Berbasis kebutuhan/prestasi;
+dana_per_penerima = anggaran / kuota. Program yang diarsipkan (deleted_at) tetap disimpan (non-volatile).</note>
+      <xloc>32</xloc>
+      <yloc>16</yloc>
+      <width>420</width>
+      <heigth>120</heigth>
+      <fontname>Segoe UI</fontname>
+      <fontsize>9</fontsize>
+      <fontbold>N</fontbold>
+      <fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred>
+      <fontcolorgreen>58</fontcolorgreen>
+      <fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred>
+      <backgroundcolorgreen>205</backgroundcolorgreen>
+      <backgroundcolorblue>112</backgroundcolorblue>
+      <bordercolorred>100</bordercolorred>
+      <bordercolorgreen>100</bordercolorgreen>
+      <bordercolorblue>100</bordercolorblue>
+      <drawshadow>Y</drawshadow>
+    </notepad>
+  </notepads>
+  <connection>
+    <name>EduFund-OLTP</name>
+    <server>localhost</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>bursary_db</database>
+    <port>3306</port>
+    <username>root</username>
+    <password>Encrypted </password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.defaultFetchSize</code><attribute>500</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useCursorFetch</code><attribute>true</attribute></attribute>
+      <attribute><code>FORCE_IDENTIFIERS_TO_LOWERCASE</code><attribute>N</attribute></attribute>
+      <attribute><code>FORCE_IDENTIFIERS_TO_UPPERCASE</code><attribute>N</attribute></attribute>
+      <attribute><code>IS_CLUSTERED</code><attribute>N</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>3306</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+      <attribute><code>QUOTE_ALL_FIELDS</code><attribute>N</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <connection>
+    <name>MySQL-DW</name>
+    <server>localhost</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>dw_edufund</database>
+    <port>3306</port>
+    <username>root</username>
+    <password>Encrypted </password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.defaultFetchSize</code><attribute>500</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useCursorFetch</code><attribute>true</attribute></attribute>
+      <attribute><code>FORCE_IDENTIFIERS_TO_LOWERCASE</code><attribute>N</attribute></attribute>
+      <attribute><code>FORCE_IDENTIFIERS_TO_UPPERCASE</code><attribute>N</attribute></attribute>
+      <attribute><code>IS_CLUSTERED</code><attribute>N</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>3306</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+      <attribute><code>QUOTE_ALL_FIELDS</code><attribute>N</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop>
+      <from>Ambil program (OLTP)</from>
+      <to>Buang program uji QA</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Buang program uji QA</from>
+      <to>Terjemahkan jenis beasiswa</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Buang program uji QA</from>
+      <to>Program uji QA (dibuang)</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Terjemahkan jenis beasiswa</from>
+      <to>Pilih kolom dim_program</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Pilih kolom dim_program</from>
+      <to>Insert/Update dim_program</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Ambil program (OLTP)</name>
+    <type>TableInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>EduFund-OLTP</connection>
+    <sql>SELECT p.id                          AS program_id_sumber,
+       p.name                        AS nama_program,
+       p.type,
+       p.funding_source              AS sumber_dana,
+       u.name                        AS koordinator,
+       p.budget                      AS anggaran,
+       p.quota                       AS kuota,
+       ROUND(p.budget / p.quota, 2)  AS dana_per_penerima
+FROM programs p
+LEFT JOIN users u ON u.id = p.coordinator_id
+ORDER BY p.id</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>96</xloc>
+      <yloc>208</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Buang program uji QA</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <send_true_to>Terjemahkan jenis beasiswa</send_true_to>
+    <send_false_to>Program uji QA (dibuang)</send_false_to>
+    <compare>
+<condition><negated>Y</negated><leftvalue>nama_program</leftvalue><function>CONTAINS</function><rightvalue/><value><name>constant</name><type>String</type><text>Uji Coba QA</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition>
+    </compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>288</xloc>
+      <yloc>208</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Program uji QA (dibuang)</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>288</xloc>
+      <yloc>368</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Terjemahkan jenis beasiswa</name>
+    <type>ValueMapper</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <field_to_use>type</field_to_use>
+    <target_field>jenis</target_field>
+    <non_match_default/>
+    <fields>
+      <field>
+        <source_value>need_based</source_value>
+        <target_value>Berbasis kebutuhan</target_value>
+      </field>
+      <field>
+        <source_value>merit_based</source_value>
+        <target_value>Berbasis prestasi</target_value>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>480</xloc>
+      <yloc>208</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Pilih kolom dim_program</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <fields>
+      <field>
+        <name>program_id_sumber</name>
+        <rename></rename>
+      </field>
+      <field>
+        <name>nama_program</name>
+        <rename></rename>
+      </field>
+      <field>
+        <name>jenis</name>
+        <rename></rename>
+      </field>
+      <field>
+        <name>sumber_dana</name>
+        <rename></rename>
+      </field>
+      <field>
+        <name>koordinator</name>
+        <rename></rename>
+      </field>
+      <field>
+        <name>anggaran</name>
+        <rename></rename>
+      </field>
+      <field>
+        <name>kuota</name>
+        <rename></rename>
+      </field>
+      <field>
+        <name>dana_per_penerima</name>
+        <rename></rename>
+      </field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>672</xloc>
+      <yloc>208</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Insert/Update dim_program</name>
+    <type>InsertUpdate</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>MySQL-DW</connection>
+    <commit>100</commit>
+    <update_bypassed>N</update_bypassed>
+    <lookup>
+      <schema/>
+      <table>dim_program</table>
+        <key>
+          <name>program_id_sumber</name>
+          <field>program_id_sumber</field>
+          <condition>=</condition>
+          <name2/>
+        </key>
+        <value>
+          <name>program_id_sumber</name>
+          <rename>program_id_sumber</rename>
+          <update>N</update>
+        </value>
+        <value>
+          <name>nama_program</name>
+          <rename>nama_program</rename>
+          <update>Y</update>
+        </value>
+        <value>
+          <name>jenis</name>
+          <rename>jenis</rename>
+          <update>Y</update>
+        </value>
+        <value>
+          <name>sumber_dana</name>
+          <rename>sumber_dana</rename>
+          <update>Y</update>
+        </value>
+        <value>
+          <name>koordinator</name>
+          <rename>koordinator</rename>
+          <update>Y</update>
+        </value>
+        <value>
+          <name>anggaran</name>
+          <rename>anggaran</rename>
+          <update>Y</update>
+        </value>
+        <value>
+          <name>kuota</name>
+          <rename>kuota</rename>
+          <update>Y</update>
+        </value>
+        <value>
+          <name>dana_per_penerima</name>
+          <rename>dana_per_penerima</rename>
+          <update>Y</update>
+        </value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>864</xloc>
+      <yloc>208</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step_error_handling>
+  </step_error_handling>
+  <slave-step-copy-partition-distribution>
+  </slave-step-copy-partition-distribution>
+  <slave_transformation>N</slave_transformation>
+  <attributes/>
+</transformation>

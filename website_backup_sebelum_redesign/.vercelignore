@@ -1,0 +1,5 @@
+etl/
+*.sqlite
+README.md
+.env*
+.gitignore
